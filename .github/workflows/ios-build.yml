@@ -1,0 +1,34 @@
+name: Build Unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Depoyu Klonla
+        uses: actions/checkout@v4
+
+      - name: Flutter Kurulumu
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Paketleri Yükle
+        run: flutter pub get
+
+      - name: İmzasız iOS Build Al
+        run: flutter build ios --release --no-codesign
+
+      - name: IPA Paketini Oluştur
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r -y lezzetapp.ipa Payload/
+
+      - name: IPA Dosyasını Çıktı Olarak Kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: lezzetapp-ipa
+          path: lezzetapp.ipa
